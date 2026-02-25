@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Assistente de voz inteligente com Whisper, ChatGPT e gTTS. Converse por voz em múltiplos idiomas.">
+    <meta name="theme-color" content="#0a0a0f">
+
+    <title>🎙️ Aria – Voice Assistant com ChatGPT</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎙️</text></svg>">
+</head>
+<body>
+    <!-- Animated Background Orbs -->
+    <div class="bg-animation" aria-hidden="true">
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+        <div class="bg-orb"></div>
+    </div>
+
+    <div class="app-container">
+
+        <!-- ═══ Header ═══ -->
+        <header class="app-header">
+            <div class="app-logo" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                </svg>
+            </div>
+            <h1 class="app-title">Aria Voice Assistant</h1>
+            <p class="app-subtitle">Converse por voz com inteligência artificial</p>
+
+            <div class="tech-badges">
+                <span class="tech-badge">
+                    <span class="dot whisper"></span>Whisper STT
+                </span>
+                <span class="tech-badge">
+                    <span class="dot chatgpt"></span>ChatGPT
+                </span>
+                <span class="tech-badge">
+                    <span class="dot gtts"></span>gTTS
+                </span>
+            </div>
+        </header>
+
+        <!-- ═══ Controls Bar ═══ -->
+        <div class="controls-bar">
+            <div class="control-group">
+                <label class="control-label" for="lang-select">🌍 Idioma:</label>
+                <select id="lang-select" class="control-select">
+                    {% for code, name in languages.items() %}
+                    <option value="{{ code }}" {% if code == default_lang %}selected{% endif %}>
+                        {{ name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <button id="btn-clear" class="btn-icon" title="Limpar conversa" aria-label="Limpar conversa">
+                <svg viewBox="0 0 24 24">
+                    <path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/>
+                </svg>
+            </button>
+        </div>
+
+        <!-- ═══ Chat Area ═══ -->
+        <main id="chat-area" class="chat-area" role="log" aria-live="polite" aria-label="Histórico da conversa">
+            <div id="chat-welcome" class="chat-welcome">
+                <div class="welcome-icon">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                    </svg>
+                </div>
+                <h2 class="welcome-title">Olá! Eu sou a Aria 👋</h2>
+                <p class="welcome-desc">
+                    Sua assistente de voz inteligente. Pressione o microfone
+                    ou a tecla <kbd>Espaço</kbd> para começar a conversar.
+                </p>
+                <div class="welcome-hints">
+                    <span class="hint-chip">💬 "Qual a capital do Brasil?"</span>
+                    <span class="hint-chip">🌍 "Hello, how are you?"</span>
+                    <span class="hint-chip">📊 "Explique o que é BI"</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- ═══ Voice Controls ═══ -->
+        <section class="voice-controls" aria-label="Controles de voz">
+            <!-- Audio Visualizer -->
+            <div id="visualizer" class="visualizer-container" aria-hidden="true"></div>
+
+            <!-- Mic Button -->
+            <div class="mic-button-wrapper">
+                <button id="mic-button" class="mic-button" aria-label="Iniciar gravação de voz" title="Clique para falar (ou pressione Espaço)">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+                    </svg>
+                </button>
+                <div class="mic-pulse-ring"></div>
+                <div class="mic-pulse-ring"></div>
+                <div class="mic-pulse-ring"></div>
+            </div>
+
+            <p id="voice-status" class="voice-status">
+                Pressione o microfone ou Espaço para falar
+            </p>
+        </section>
+
+        <!-- ═══ Status Bar ═══ -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <span class="status-dot"></span>
+                <span>Servidor online</span>
+            </div>
+            <span>•</span>
+            <span>Whisper + ChatGPT + gTTS</span>
+            <span>•</span>
+            <span>Desafio DIO</span>
+        </footer>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="alert"></div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
